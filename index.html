@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Student Management System | Role Based Login</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Main App Container */
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.3);
+            overflow: hidden;
+            min-height: 600px;
+        }
+
+        /* Header */
+        .smart-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 1.2rem 2rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .logo h1 i {
+            color: #6bc2f0;
+            margin-right: 10px;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            min-height: 550px;
+        }
+        .login-banner {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            color: white;
+        }
+        .login-banner h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .login-banner p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .login-form-box {
+            flex: 1;
+            padding: 3rem;
+            background: white;
+        }
+        .role-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #eef2f8;
+            padding-bottom: 0.5rem;
+        }
+        .role-tab {
+            padding: 0.5rem 1.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6c7a8e;
+            transition: 0.2s;
+            border-radius: 30px;
+        }
+        .role-tab.active {
+            background: #1e3c72;
+            color: white;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .demo-hint {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #5f7f9e;
+        }
+
+        /* Dashboard Panels */
+        .dashboard-panel {
+            display: none;
+            padding: 2rem;
+            background: #f8fafc;
+        }
+        .active-panel {
+            display: block;
+        }
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .data-table {
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #ecf3f9;
+        }
+        .data-table th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            border: none;
+            cursor: pointer;
+            margin: 0 4px;
+        }
+        .btn-primary-sm {
+            background: #1e3c72;
+            color: white;
+        }
+        .btn-danger-sm {
+            background: #dc2626;
+            color: white;
+        }
+        .btn-warning-sm {
+            background: #d97706;
+            color: white;
+        }
+        .form-inline {
+            background: white;
+            padding: 1rem;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .form-inline input, .form-inline select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            flex: 1;
+            min-width: 150px;
+        }
+        h3 {
+            margin: 1rem 0;
+            color: #1e3c72;
+        }
+        .grade-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .grade-A { background: #d1fae5; color: #065f46; }
+        .grade-B { background: #dbeafe; color: #1e40af; }
+        .grade-C { background: #fed7aa; color: #92400e; }
+        .grade-D { background: #fee2e2; color: #991b1b; }
+        @media (max-width: 768px) {
+            .login-container { flex-direction: column; }
+            .login-form-box { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="appContainer">
+    <div class="smart-header">
+        <div class="logo">
+            <h1><i class="fas fa-graduation-cap"></i> Smart Student Management System</h1>
+        </div>
+        <button class="logout-btn" id="logoutBtn" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="login-banner">
+                <i class="fas fa-user-shield" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                <h2>Welcome Back!</h2>
+                <p>Secure role-based access for Students, Teachers, and Administrators</p>
+                <div style="margin-top: 2rem; font-size: 0.9rem;">
+                    <i class="fas fa-lock"></i> Email Authentication System
+                </div>
+            </div>
+            <div class="login-form-box">
+                <div class="role-tabs">
+                    <div class="role-tab active" data-role="student">👨‍🎓 Student</div>
+                    <div class="role-tab" data-role="teacher">👩‍🏫 Teacher</div>
+                    <div class="role-tab" data-role="admin">👑 Admin</div>
+                </div>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your registered email" required>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="login-btn"><i class="fas fa-arrow-right-to-bracket"></i> Login</button>
+                </form>
+                <div class="demo-hint">
+                    <strong>📋 Demo Credentials:</strong><br>
+                    • Student: alex@school.com / pass123<br>
+                    • Student: sofia@school.com / pass123<br>
+                    • Teacher: teacher@school.com / teach123<br>
+                    • Admin: admin@school.com / admin123
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENT DASHBOARD -->
+    <div id="studentDashboard" class="dashboard-panel">
+        <div class="welcome-card">
+            <h2><i class="fas fa-user-graduate"></i> Welcome, <span id="studentName">Student</span></h2>
+            <p>Your personal academic dashboard - only your marks are visible</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><strong>📊 Average Grade</strong><br><span id="studentAvgGrade" style="font-size: 1.8rem; font-weight: bold;">-</span>%</div>
+            <div class="stat-card"><strong>📚 Total Subjects</strong><br><span id="studentTotalSubjects" style="font-size: 1.8rem; font-weight: bold;">-</span></div>
+            <div class="stat-card"><strong>🏆 Performance</strong><br><span id="studentPerformance">-</span></div>
+        </div>
+        <h3><i class="fas fa-chart-line"></i> My Academic Records</h3>
+        <table class="data-table" id="studentMarksTable">
+            <thead><tr><th>Subject</th><th>Marks (%)</th><th>Grade</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- TEACHER DASHBOARD -->
+    <div id="teacherDashboard" class="dashboard-panel">
+        <div class="welcome-card">
+            <h2><i class="fas fa-chalkboard-user"></i> Welcome, <span id="teacherName">Teacher</span></h2>
+            <p>Manage student marks - you can view and update all students' subject marks</p>
+        </div>
+        <div class="form-inline">
+            <select id="teacherStudentSelect" style="flex: 1;"><option value="">Select Student</option></select>
+            <input type="text" id="teacherSubject" placeholder="Subject Name">
+            <input type="number" id="teacherMarks" placeholder="Marks (0-100)" step="any">
+            <button id="addUpdateMarksBtn" class="btn-sm btn-primary-sm">📝 Add/Update Marks</button>
+        </div>
+        <h3>📋 All Students Marks</h3>
+        <table class="data-table" id="teacherMarksTable">
+            <thead><tr><th>Student</th><th>Email</th><th>Subject</th><th>Marks</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="dashboard-panel">
+        <div class="welcome-card">
+            <h2><i class="fas fa-crown"></i> Admin Control Panel</h2>
+            <p>Full system management: Manage Students, Teachers, and Academic Records</p>
+        </div>
+        
+        <h3>👩‍🏫 Manage Teachers</h3>
+        <div class="form-inline">
+            <input type="text" id="adminTeacherName" placeholder="Full Name">
+            <input type="email" id="adminTeacherEmail" placeholder="Email">
+            <input type="password" id="adminTeacherPassword" placeholder="Password" value="teach123">
+            <button id="addTeacherBtn" class="btn-sm btn-primary-sm">➕ Add Teacher</button>
+        </div>
+        <table class="data-table" id="teachersTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+        </table>
+
+        <h3>🎓 Manage Students</h3>
+        <div class="form-inline">
+            <input type="text" id="adminStudentName" placeholder="Student Name">
+            <input type="email" id="adminStudentEmail" placeholder="Email">
+            <input type="password" id="adminStudentPassword" placeholder="Password" value="pass123">
+            <button id="addStudentBtn" class="btn-sm btn-primary-sm">➕ Add Student</button>
+        </div>
+        
+        <h3>📖 Manage Student Marks (Full Control)</h3>
+        <div class="form-inline">
+            <select id="adminMarksStudentSelect"><option value="">Select Student</option></select>
+            <input type="text" id="adminSubject" placeholder="Subject Name">
+            <input type="number" id="adminMarks" placeholder="Marks (0-100)">
+            <button id="adminAddMarksBtn" class="btn-sm btn-primary-sm">✏️ Add/Update Marks</button>
+        </div>
+        
+        <table class="data-table" id="adminStudentsTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Subjects & Marks</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // ==================== DATA MODELS ====================
+    // Users: { id, name, email, password, role }
+    // Students: extended with marks array
+    // Teachers: extended with department (optional)
+    
+    let users = [];
+    let students = [];
+    let teachers = [];
+    let currentUser = null;
+    
+    // Initialize demo data
+    function initializeData() {
+        const stored = localStorage.getItem("sms_system_data");
+        if(stored) {
+            const data = JSON.parse(stored);
+            users = data.users;
+            students = data.students;
+            teachers = data.teachers;
+        } else {
+            // Demo Users
+            users = [
+                { id: 1, name: "Alex Johnson", email: "alex@school.com", password: "pass123", role: "student", studentId: 1001 },
+                { id: 2, name: "Sofia Mejia", email: "sofia@school.com", password: "pass123", role: "student", studentId: 1002 },
+                { id: 3, name: "Prof. Williams", email: "teacher@school.com", password: "teach123", role: "teacher", teacherId: 2001 },
+                { id: 4, name: "Admin User", email: "admin@school.com", password: "admin123", role: "admin" }
+            ];
+            
+            students = [
+                { id: 1001, name: "Alex Johnson", email: "alex@school.com", marks: [{ subject: "Mathematics", marks: 88 }, { subject: "Physics", marks: 76 }, { subject: "English", marks: 92 }] },
+                { id: 1002, name: "Sofia Mejia", email: "sofia@school.com", marks: [{ subject: "Mathematics", marks: 94 }, { subject: "Physics", marks: 85 }, { subject: "English", marks: 89 }] }
+            ];
+            
+            teachers = [
+                { id: 2001, name: "Prof. Williams", email: "teacher@school.com", password: "teach123" }
+            ];
+            saveAllData();
+        }
+    }
+    
+    function saveAllData() {
+        localStorage.setItem("sms_system_data", JSON.stringify({ users, students, teachers }));
+    }
+    
+    // Helper functions
+    function findStudentById(id) { return students.find(s => s.id === id); }
+    function findStudentByEmail(email) { return students.find(s => s.email === email); }
+    function findTeacherByEmail(email) { return teachers.find(t => t.email === email); }
+    
+    function addOrUpdateMark(studentId, subject, marksValue) {
+        const student = findStudentById(studentId);
+        if(!student) return false;
+        const existing = student.marks.find(m => m.subject.toLowerCase() === subject.toLowerCase());
+        if(existing) existing.marks = marksValue;
+        else student.marks.push({ subject, marks: marksValue });
+        saveAllData();
+        return true;
+    }
+    
+    function deleteMark(studentId, subject) {
+        const student = findStudentById(studentId);
+        if(student) {
+            student.marks = student.marks.filter(m => m.subject !== subject);
+            saveAllData();
+            return true;
+        }
+        return false;
+    }
+    
+    function getGradeLetter(marks) {
+        if(marks >= 90) return "A+";
+        if(marks >= 80) return "A";
+        if(marks >= 70) return "B";
+        if(marks >= 60) return "C";
+        return "D";
+    }
+    
+    function getGradeClass(marks) {
+        if(marks >= 80) return "grade-A";
+        if(marks >= 70) return "grade-B";
+        if(marks >= 60) return "grade-C";
+        return "grade-D";
+    }
+    
+    // ==================== RENDER FUNCTIONS ====================
+    function renderStudentDashboard() {
+        const student = findStudentById(currentUser.studentId);
+        if(!student) return;
+        $("#studentName").text(student.name);
+        let totalMarks = 0;
+        student.marks.forEach(m => totalMarks += m.marks);
+        const avg = student.marks.length ? (totalMarks / student.marks.length).toFixed(1) : 0;
+        $("#studentAvgGrade").text(avg);
+        $("#studentTotalSubjects").text(student.marks.length);
+        let performance = avg >= 80 ? "Excellent 🎉" : (avg >= 70 ? "Good 👍" : (avg >= 60 ? "Average 📖" : "Needs Improvement 📚"));
+        $("#studentPerformance").text(performance);
+        
+        const tbody = $("#studentMarksTable tbody");
+        tbody.empty();
+        if(student.marks.length === 0) {
+            tbody.append("<tr><td colspan='3'>No marks assigned yet</td></tr>");
+        } else {
+            student.marks.forEach(m => {
+                tbody.append(`<tr>
+                    <td>${escapeHtml(m.subject)}</td>
+                    <td>${m.marks}%</td>
+                    <td><span class="grade-badge ${getGradeClass(m.marks)}">${getGradeLetter(m.marks)}</span></td>
+                </tr>`);
+            });
+        }
+    }
+    
+    function renderTeacherDashboard() {
+        $("#teacherName").text(currentUser.name);
+        const studentSelect = $("#teacherStudentSelect");
+        studentSelect.empty().append('<option value="">-- Select Student --</option>');
+        students.forEach(s => {
+            studentSelect.append(`<option value="${s.id}">${s.name} (${s.email})</option>`);
+        });
+        
+        const tbody = $("#teacherMarksTable tbody");
+        tbody.empty();
+        students.forEach(student => {
+            if(student.marks.length === 0) {
+                tbody.append(`<tr><td>${escapeHtml(student.name)}</td><td>${escapeHtml(student.email)}</td><td colspan="3">No subjects yet</td></tr>`);
+            } else {
+                student.marks.forEach(m => {
+                    tbody.append(`<tr>
+                        <td>${escapeHtml(student.name)}</td>
+                        <td>${escapeHtml(student.email)}</td>
+                        <td>${escapeHtml(m.subject)}</td>
+                        <td>${m.marks}%</td>
+                        <td><button class="btn-sm btn-danger-sm delete-mark-btn" data-sid="${student.id}" data-sub="${escapeHtml(m.subject)}">Delete</button></td>
+                    </tr>`);
+                });
+            }
+        });
+        
+        $(".delete-mark-btn").off("click").on("click", function() {
+            const sid = $(this).data("sid");
+            const subject = $(this).data("sub");
+            if(confirm(`Delete marks for "${subject}"?`)) {
+                deleteMark(sid, subject);
+                renderTeacherDashboard();
+            }
+        });
+    }
+    
+    function renderAdminDashboard() {
+        // Render Teachers Table
+        let teachersTbody = $("#teachersTable tbody");
+        teachersTbody.empty();
+        teachers.forEach(t => {
+            teachersTbody.append(`<tr>
+                <td>${t.id}</td><td>${escapeHtml(t.name)}</td><td>${escapeHtml(t.email)}</td>
+                <td><button class="btn-sm btn-danger-sm delete-teacher-btn" data-id="${t.id}">Delete</button></td>
+            </tr>`);
+        });
+        
+        // Populate student dropdown for marks
+        let studentSelect = $("#adminMarksStudentSelect");
+        studentSelect.empty().append('<option value="">-- Select Student --</option>');
+        students.forEach(s => {
+            studentSelect.append(`<option value="${s.id}">${s.name} (${s.email})</option>`);
+        });
+        
+        // Render Students Table with marks
+        let studentsTbody = $("#adminStudentsTable tbody");
+        studentsTbody.empty();
+        students.forEach(s => {
+            let marksStr = s.marks.map(m => `${m.subject}: ${m.marks}%`).join(", ") || "No marks";
+            studentsTbody.append(`<tr>
+                <td>${s.id}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.email)}</td>
+                <td>${marksStr}</td>
+                <td><button class="btn-sm btn-danger-sm delete-student-btn" data-id="${s.id}">Delete Student</button></td>
+            </tr>`);
+        });
+        
+        $(".delete-teacher-btn").off("click").on("click", function() {
+            let tid = $(this).data("id");
+            if(confirm("Delete this teacher?")) {
+                teachers = teachers.filter(t => t.id !== tid);
+                users = users.filter(u => !(u.role === "teacher" && u.teacherId === tid));
+                saveAllData();
+                renderAdminDashboard();
+            }
+        });
+        
+        $(".delete-student-btn").off("click").on("click", function() {
+            let sid = $(this).data("id");
+            if(confirm("Delete this student and all marks?")) {
+                students = students.filter(s => s.id !== sid);
+                users = users.filter(u => !(u.role === "student" && u.studentId === sid));
+                saveAllData();
+                renderAdminDashboard();
+            }
+        });
+    }
+    
+    // ==================== LOGIN HANDLER ====================
+    function handleLogin(email, password, role) {
+        const user = users.find(u => u.email === email && u.password === password && u.role === role);
+        if(!user) {
+            alert(`Invalid credentials for ${role}. Please check email/password.`);
+            return false;
+        }
+        currentUser = user;
+        
+        // Hide login, show appropriate dashboard
+        $("#loginPage").hide();
+        $(".dashboard-panel").hide();
+        $("#logoutBtn").show();
+        
+        if(role === "student") {
+            $("#studentDashboard").show();
+            renderStudentDashboard();
+        } else if(role === "teacher") {
+            $("#teacherDashboard").show();
+            renderTeacherDashboard();
+        } else if(role === "admin") {
+            $("#adminDashboard").show();
+            renderAdminDashboard();
+        }
+        return true;
+    }
+    
+    function logout() {
+        currentUser = null;
+        $("#loginPage").show();
+        $(".dashboard-panel").hide();
+        $("#logoutBtn").hide();
+        $("#loginForm")[0].reset();
+    }
+    
+    // ==================== EVENT LISTENERS ====================
+    $(document).ready(function() {
+        initializeData();
+        
+        // Role tabs
+        let selectedRole = "student";
+        $(".role-tab").click(function() {
+            $(".role-tab").removeClass("active");
+            $(this).addClass("active");
+            selectedRole = $(this).data("role");
+        });
+        
+        // Login form submit
+        $("#loginForm").submit(function(e) {
+            e.preventDefault();
+            const email = $("#loginEmail").val().trim();
+            const password = $("#loginPassword").val().trim();
+            handleLogin(email, password, selectedRole);
+        });
+        
+        $("#logoutBtn").click(logout);
+        
+        // Teacher: Add/Update marks
+        $("#addUpdateMarksBtn").click(function() {
+            const studentId = parseInt($("#teacherStudentSelect").val());
+            const subject = $("#teacherSubject").val().trim();
+            const marks = parseFloat($("#teacherMarks").val());
+            if(!studentId || !subject || isNaN(marks) || marks < 0 || marks > 100) {
+                alert("Please select a student, enter subject and valid marks (0-100)");
+                return;
+            }
+            if(addOrUpdateMark(studentId, subject, marks)) {
+                alert("Marks updated successfully!");
+                $("#teacherSubject").val("");
+                $("#teacherMarks").val("");
+                renderTeacherDashboard();
+            }
+        });
+        
+        // Admin: Add Teacher
+        $("#addTeacherBtn").click(function() {
+            const name = $("#adminTeacherName").val().trim();
+            const email = $("#adminTeacherEmail").val().trim();
+            const password = $("#adminTeacherPassword").val().trim();
+            if(!name || !email) { alert("Name and email required"); return; }
+            const newId = teachers.length ? Math.max(...teachers.map(t=>t.id)) + 1 : 3001;
+            teachers.push({ id: newId, name, email, password });
+            users.push({ id: users.length+1, name, email, password, role: "teacher", teacherId: newId });
+            saveAllData();
+            $("#adminTeacherName,#adminTeacherEmail").val("");
+            renderAdminDashboard();
+            alert("Teacher added!");
+        });
+        
+        // Admin: Add Student
+        $("#addStudentBtn").click(function() {
+            const name = $("#adminStudentName").val().trim();
+            const email = $("#adminStudentEmail").val().trim();
+            const password = $("#adminStudentPassword").val().trim();
+            if(!name || !email) { alert("Name and email required"); return; }
+            if(findStudentByEmail(email)) { alert("Student with this email already exists!"); return; }
+            const newId = students.length ? Math.max(...students.map(s=>s.id)) + 1 : 1100;
+            students.push({ id: newId, name, email, marks: [] });
+            users.push({ id: users.length+1, name, email, password, role: "student", studentId: newId });
+            saveAllData();
+            $("#adminStudentName,#adminStudentEmail").val("");
+            renderAdminDashboard();
+            alert("Student added!");
+        });
+        
+        // Admin: Add Marks to Student
+        $("#adminAddMarksBtn").click(function() {
+            const studentId = parseInt($("#adminMarksStudentSelect").val());
+            const subject = $("#adminSubject").val().trim();
+            const marks = parseFloat($("#adminMarks").val());
+            if(!studentId || !subject || isNaN(marks) || marks < 0 || marks > 100) {
+                alert("Select student, enter subject and valid marks");
+                return;
+            }
+            addOrUpdateMark(studentId, subject, marks);
+            $("#adminSubject,#adminMarks").val("");
+            renderAdminDashboard();
+            alert("Marks updated!");
+        });
+    });
+    
+    function escapeHtml(str) {
+        if(!str) return "";
+        return String(str).replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+</script>
+</body>
+</html>
